@@ -7,7 +7,8 @@ name: Quarto Publish
 
 jobs:
   build-deploy:
-    runs-on: ubuntu-latest
+    # Pinned: must match the "noble" binary package repository below
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -28,15 +29,15 @@ jobs:
         with:
           cache-version: 1
         env:
-          RENV_CONFIG_REPOS_OVERRIDE: https://packagemanager.rstudio.com/all/latest
+          RENV_CONFIG_REPOS_OVERRIDE: https://packagemanager.posit.co/cran/__linux__/noble/latest
 
       - name: Install Python and Dependencies
         uses: actions/setup-python@v4
         with:
           python-version: '3.13'
           cache: 'pip'
-      - run: pip install jupyter
-      - run: pip install -r requirements.txt
+      # Same command, so pip picks a Jupyter version compatible with the pins
+      - run: pip install jupyter -r requirements.txt
 
       - name: Render and Publish
         uses: quarto-dev/quarto-actions/publish@v2
